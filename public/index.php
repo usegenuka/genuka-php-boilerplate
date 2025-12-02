@@ -94,9 +94,23 @@ try {
             $sessionService = new SessionService();
             $sessionService->createSession($companyId);
 
-            // Redirect to redirect_to
-            $decodedRedirect = urldecode($redirectTo);
-            redirect($decodedRedirect);
+            // Decode redirect_to (may be double-encoded)
+            $decodedRedirect = urldecode(urldecode($redirectTo));
+
+            // If redirect is external or to different port, stay on this server
+            $appUrl = $_ENV['APP_URL'] ?? 'http://localhost:8001';
+            $parsedRedirect = parse_url($decodedRedirect);
+            $parsedApp = parse_url($appUrl);
+
+            // Check if same host and port
+            $sameOrigin = (
+                ($parsedRedirect['host'] ?? '') === ($parsedApp['host'] ?? 'localhost') &&
+                ($parsedRedirect['port'] ?? 80) === ($parsedApp['port'] ?? 80)
+            );
+
+            // Redirect to same origin or fallback to home
+            $finalRedirect = $sameOrigin ? $decodedRedirect : '/';
+            redirect($finalRedirect);
             break;
 
         // Check auth status

@@ -15,9 +15,9 @@ use App\Models\Company;
  */
 class SessionService
 {
-    private const SESSION_COOKIE_NAME = 'session';
-    private const REFRESH_COOKIE_NAME = 'refresh_session';
-    private const SESSION_MAX_AGE = 60 * 60 * 7;      // 7 hours
+    private const string SESSION_COOKIE_NAME = "session";
+    private const string REFRESH_COOKIE_NAME = "refresh_session";
+    private const SESSION_MAX_AGE = 60 * 60 * 7; // 7 hours
     private const REFRESH_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
     private string $secret;
@@ -25,9 +25,9 @@ class SessionService
 
     public function __construct()
     {
-        $config = require __DIR__ . '/../../config/app.php';
-        $this->secret = $config['genuka']['client_secret'];
-        $this->isProduction = $config['env'] === 'production';
+        $config = require __DIR__ . "/../../config/app.php";
+        $this->secret = $config["genuka"]["client_secret"];
+        $this->isProduction = $config["env"] === "production";
     }
 
     /**
@@ -39,34 +39,34 @@ class SessionService
 
         // Create session token (7h)
         $sessionPayload = [
-            'companyId' => $companyId,
-            'type' => 'session',
-            'iat' => $now,
-            'exp' => $now + self::SESSION_MAX_AGE,
+            "companyId" => $companyId,
+            "type" => "session",
+            "iat" => $now,
+            "exp" => $now + self::SESSION_MAX_AGE,
         ];
-        $sessionToken = JWT::encode($sessionPayload, $this->secret, 'HS256');
+        $sessionToken = JWT::encode($sessionPayload, $this->secret, "HS256");
 
         // Create refresh token (30 days)
         $refreshPayload = [
-            'companyId' => $companyId,
-            'type' => 'refresh',
-            'iat' => $now,
-            'exp' => $now + self::REFRESH_MAX_AGE,
+            "companyId" => $companyId,
+            "type" => "refresh",
+            "iat" => $now,
+            "exp" => $now + self::REFRESH_MAX_AGE,
         ];
-        $refreshToken = JWT::encode($refreshPayload, $this->secret, 'HS256');
+        $refreshToken = JWT::encode($refreshPayload, $this->secret, "HS256");
 
         // Set session cookie
         $this->setCookie(
             self::SESSION_COOKIE_NAME,
             $sessionToken,
-            $now + self::SESSION_MAX_AGE
+            $now + self::SESSION_MAX_AGE,
         );
 
         // Set refresh cookie
         $this->setCookie(
             self::REFRESH_COOKIE_NAME,
             $refreshToken,
-            $now + self::REFRESH_MAX_AGE
+            $now + self::REFRESH_MAX_AGE,
         );
     }
 
@@ -76,7 +76,7 @@ class SessionService
     private function verifyJwt(string $token): ?array
     {
         try {
-            $decoded = JWT::decode($token, new Key($this->secret, 'HS256'));
+            $decoded = JWT::decode($token, new Key($this->secret, "HS256"));
             return (array) $decoded;
         } catch (\Exception $e) {
             return null;
@@ -96,11 +96,11 @@ class SessionService
 
         $payload = $this->verifyJwt($token);
 
-        if (!$payload || ($payload['type'] ?? null) !== 'refresh') {
+        if (!$payload || ($payload["type"] ?? null) !== "refresh") {
             return null;
         }
 
-        return $payload['companyId'] ?? null;
+        return $payload["companyId"] ?? null;
     }
 
     /**
@@ -116,11 +116,11 @@ class SessionService
 
         $payload = $this->verifyJwt($token);
 
-        if (!$payload || ($payload['type'] ?? null) !== 'session') {
+        if (!$payload || ($payload["type"] ?? null) !== "session") {
             return null;
         }
 
-        return $payload['companyId'] ?? null;
+        return $payload["companyId"] ?? null;
     }
 
     /**
@@ -160,11 +160,11 @@ class SessionService
     private function setCookie(string $name, string $value, int $expires): void
     {
         setcookie($name, $value, [
-            'expires' => $expires,
-            'path' => '/',
-            'secure' => $this->isProduction,
-            'httponly' => true,
-            'samesite' => 'Lax',
+            "expires" => $expires,
+            "path" => "/",
+            "secure" => $this->isProduction,
+            "httponly" => true,
+            "samesite" => "Lax",
         ]);
     }
 
@@ -173,12 +173,12 @@ class SessionService
      */
     private function deleteCookie(string $name): void
     {
-        setcookie($name, '', [
-            'expires' => time() - 3600,
-            'path' => '/',
-            'secure' => $this->isProduction,
-            'httponly' => true,
-            'samesite' => 'Lax',
+        setcookie($name, "", [
+            "expires" => time() - 3600,
+            "path" => "/",
+            "secure" => $this->isProduction,
+            "httponly" => true,
+            "samesite" => "Lax",
         ]);
 
         unset($_COOKIE[$name]);

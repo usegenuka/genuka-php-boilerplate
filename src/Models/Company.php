@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Services\Database;
-use PDO;
 
 /**
  * Company model for Genuka company data
@@ -130,6 +129,9 @@ class Company
 
     /**
      * Update company
+     * @param array $data
+     *
+     * @return self
      */
     public function update(array $data): self
     {
@@ -139,6 +141,7 @@ class Company
 
     /**
      * Delete company
+     * @param string $id
      */
     public static function delete(string $id): bool
     {
@@ -149,6 +152,8 @@ class Company
 
     /**
      * Create Company from array
+     *
+     * @param array $row
      */
     private static function fromArray(array $row): self
     {
@@ -171,6 +176,8 @@ class Company
 
     /**
      * Convert to array (for JSON response)
+     *
+     * @return array<int, string>
      */
     public function toArray(): array
     {
