@@ -6,7 +6,8 @@
 
 return [
     'env' => $_ENV['APP_ENV'] ?? 'local',
-    'debug' => ($_ENV['APP_DEBUG'] ?? 'true') === 'true',
+    'debug' => ($_ENV['APP_DEBUG'] ?? 'false') === 'true',
+    'session_secret' => $_ENV['SESSION_SECRET'] ?? '',
     'url' => $_ENV['APP_URL'] ?? 'http://localhost:8000',
 
     'genuka' => [
