@@ -11,6 +11,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use Dotenv\Dotenv;
 use App\Services\SessionService;
 use App\Services\OAuthService;
+use App\Services\SignedWebhook;
 use App\Models\Company;
 
 // Load environment variables
@@ -207,11 +208,17 @@ try {
 
         // Webhook
         case $uri === '/api/auth/webhook' && $method === 'POST':
-            $body = json_decode(file_get_contents('php://input'), true);
+            $config = require __DIR__ . '/../config/app.php';
+            $body = SignedWebhook::read((string) file_get_contents('php://input'), $config['genuka']['client_secret']);
 
-            $eventType = $body['type'] ?? null;
-            $eventData = $body['data'] ?? [];
-            $companyId = $body['company_id'] ?? null;
+            if ($body === null) {
+                json_response(['error' => 'Invalid signature'], 401);
+                break;
+            }
+
+            $eventType = $body['type'];
+            $eventData = $body['data'];
+            $companyId = $body['company_id'];
 
             error_log("Webhook received: $eventType for company $companyId");
 

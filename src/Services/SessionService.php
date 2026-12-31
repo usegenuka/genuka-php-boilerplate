@@ -26,7 +26,11 @@ class SessionService
     public function __construct()
     {
         $config = require __DIR__ . "/../../config/app.php";
-        $this->secret = $config["genuka"]["client_secret"];
+        $this->secret = $config["session_secret"];
+
+        if (strlen($this->secret) < 32) {
+            throw new \RuntimeException("SESSION_SECRET is missing or shorter than 32 characters");
+        }
         $this->isProduction = $config["env"] === "production";
     }
 
