@@ -72,7 +72,7 @@ class OAuthService
      */
     public function refreshAccessToken(string $refreshToken): array
     {
-        $url = $this->config["genuka"]["url"] . "/oauth/refresh";
+        $url = $this->config["genuka"]["url"] . "/oauth/token/refresh";
 
         $ch = curl_init();
         curl_setopt_array($ch, [
